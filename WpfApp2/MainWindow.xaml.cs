@@ -10,7 +10,8 @@ namespace WpfApp2
         public MainWindow()
         {
             InitializeComponent();
-            UserManager.Load(); // Загрузка пользователей из файла
+            UserManager.Load();
+            OrderManager.Load();
         }
 
         private void LoginButton_Click(object sender, RoutedEventArgs e)
@@ -22,15 +23,13 @@ namespace WpfApp2
                 ErrorText.Text = "Неверный логин или пароль";
                 return;
             }
-
             _currentUser = user;
             ShowMainPanel(user);
         }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
-            var regWin = new RegisterWindow();
-            regWin.Owner = this;
+            var regWin = new RegisterWindow { Owner = this };
             regWin.ShowDialog();
         }
 
@@ -45,12 +44,18 @@ namespace WpfApp2
                 ClientBookList.Visibility = Visibility.Visible;
                 EmployeeBookGrid.Visibility = Visibility.Collapsed;
                 ManageBtn.Visibility = Visibility.Collapsed;
+                OrdersBtn.Visibility = Visibility.Collapsed;
+                ReturnBookBtn.Visibility = Visibility.Collapsed;
+                OrderBookBtn.Visibility = Visibility.Visible;
             }
             else if (user is Employee || user is Admin)
             {
                 EmployeeBookGrid.Visibility = Visibility.Visible;
                 ClientBookList.Visibility = Visibility.Collapsed;
                 ManageBtn.Visibility = Visibility.Visible;
+                OrdersBtn.Visibility = Visibility.Visible;
+                ReturnBookBtn.Visibility = Visibility.Visible;
+                OrderBookBtn.Visibility = Visibility.Collapsed;
             }
 
             UpdateView();
@@ -76,18 +81,69 @@ namespace WpfApp2
             MessageBox.Show("Список книг успешно обновлен!", "Обновление");
         }
 
+        // Клиент заказывает книгу (-1)
+        private void OrderBookBtn_Click(object sender, RoutedEventArgs e)
+        {
+            Book selected = null;
+
+            // Клиент выбирает из списка ListBox (индекс)
+            if (ClientBookList.SelectedIndex >= 0)
+            {
+                selected = BookRepository.Books[ClientBookList.SelectedIndex];
+            }
+
+            if (selected == null)
+            {
+                MessageBox.Show("Выберите книгу в списке.", "Внимание");
+                return;
+            }
+
+            if (selected.AvailableCount <= 0)
+            {
+                MessageBox.Show("Экземпляров этой книги нет в наличии.", "Внимание");
+                return;
+            }
+
+            selected.AvailableCount--;
+            DataManager.Save();
+            OrderManager.AddOrder(selected, _currentUser);
+            UpdateView();
+            MessageBox.Show($"Книга '{selected.Title}' заказана.", "Заказ");
+        }
+
+        // Сотрудник ставит книгу обратно (+1)
+        private void ReturnBookBtn_Click(object sender, RoutedEventArgs e)
+        {
+            if (EmployeeBookGrid.SelectedItem is Book selected)
+            {
+                selected.AvailableCount++;
+                DataManager.Save();
+                UpdateView();
+                MessageBox.Show($"Книга '{selected.Title}' возвращена на полку.", "Возврат");
+            }
+            else
+            {
+                MessageBox.Show("Выберите книгу в таблице.", "Внимание");
+            }
+        }
+
+        private void OrdersBtn_Click(object sender, RoutedEventArgs e)
+        {
+            var ordersWin = new OrdersWindow { Owner = this };
+            ordersWin.ShowDialog();
+            UpdateView();
+        }
+
         private void ManageBtn_Click(object sender, RoutedEventArgs e)
         {
-            var manageWindow = new ManageBooksWindow();
-            manageWindow.Owner = this;
+            var manageWindow = new ManageBooksWindow { Owner = this };
             manageWindow.ShowDialog();
             UpdateView();
         }
 
         private void ProfileBtn_Click(object sender, RoutedEventArgs e)
         {
-            var profileWin = new ProfileWindow(_currentUser);
-            profileWin.Owner = this;
+            var profileWin = new ProfileWindow(_currentUser) { Owner = this };
             profileWin.ShowDialog();
         }
 
@@ -100,6 +156,9 @@ namespace WpfApp2
             ClientBookList.ItemsSource = null;
             EmployeeBookGrid.ItemsSource = null;
             ManageBtn.Visibility = Visibility.Collapsed;
+            OrdersBtn.Visibility = Visibility.Collapsed;
+            OrderBookBtn.Visibility = Visibility.Collapsed;
+            ReturnBookBtn.Visibility = Visibility.Collapsed;
             MainPanel.Visibility = Visibility.Collapsed;
             LoginPanel.Visibility = Visibility.Visible;
         }

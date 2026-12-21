@@ -1,7 +1,7 @@
 ﻿<Window x:Class="WpfApp2.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Библиотека - Авторизация" Height="600" Width="900"
+        Title="Библиотека - Авторизация" Height="600" Width="1000"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="10">
         <Grid x:Name="LoginPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Width="320">
@@ -14,6 +14,11 @@
                 <Button Content="Войти" Height="34" Click="LoginButton_Click"/>
                 <Button Content="Регистрация" Height="30" Margin="0,8,0,0" Click="RegisterButton_Click"/>
                 <TextBlock x:Name="ErrorText" Foreground="Red" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+
+                <TextBlock Text="Тестовые данные:" FontWeight="Bold" Margin="0,30,0,4"/>
+                <TextBlock Text="Клиент:  client / 123"/>
+                <TextBlock Text="Сотрудник:  sotrudnik / 123"/>
+                <TextBlock Text="Админ:  admin / 123"/>
             </StackPanel>
         </Grid>
 
@@ -27,6 +32,9 @@
             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock x:Name="WelcomeText" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
                 <Button x:Name="RefreshBtn" Content="Обновить" Margin="20,0,0,0" Padding="10,2" Click="RefreshBtn_Click"/>
+                <Button x:Name="OrderBookBtn" Content="Заказать книгу (-1)" Margin="10,0,0,0" Padding="10,2" Click="OrderBookBtn_Click" Visibility="Collapsed"/>
+                <Button x:Name="ReturnBookBtn" Content="Поставить книгу (+1)" Margin="10,0,0,0" Padding="10,2" Click="ReturnBookBtn_Click" Visibility="Collapsed"/>
+                <Button x:Name="OrdersBtn" Content="Заказы" Margin="10,0,0,0" Padding="10,2" Click="OrdersBtn_Click" Visibility="Collapsed"/>
                 <Button x:Name="ManageBtn" Content="Управление книгами" Margin="10,0,0,0" Padding="10,2" Click="ManageBtn_Click" Visibility="Collapsed"/>
                 <Button x:Name="ProfileBtn" Content="Личный кабинет" Margin="10,0,0,0" Padding="10,2" Click="ProfileBtn_Click"/>
                 <Button Content="Выйти" Margin="10,0,0,0" Padding="10,2" Click="LogoutButton_Click"/>

@@ -13,11 +13,8 @@ namespace WpfApp2
             if (File.Exists(FilePath))
             {
                 string json = File.ReadAllText(FilePath);
-                var loadedBooks = JsonSerializer.Deserialize<ObservableCollection<Book>>(json);
-                if (loadedBooks != null)
-                {
-                    BookRepository.Books = loadedBooks;
-                }
+                var loaded = JsonSerializer.Deserialize<ObservableCollection<Book>>(json);
+                if (loaded != null) BookRepository.Books = loaded;
             }
         }
 
